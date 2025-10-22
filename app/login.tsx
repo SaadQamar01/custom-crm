@@ -1,15 +1,15 @@
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 
 const CORRECT_PASSWORD = 'password123';
 
@@ -30,8 +30,8 @@ export default function LoginScreen() {
     setTimeout(() => {
       if (password === CORRECT_PASSWORD) {
         setIsLoading(false);
-        // Navigate to the main app
-        router.replace('/(tabs)');
+        // Navigate to the main app (dialer tab)
+        router.replace('/(tabs)/dialer');
       } else {
         setIsLoading(false);
         Alert.alert('Login Failed', 'Incorrect password. Please try again.');

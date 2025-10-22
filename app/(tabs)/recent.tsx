@@ -1,13 +1,15 @@
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { fetchActiveNumbers } from '@/services/api';
+import { makeCall } from '@/services/twilio';
 import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
   Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 
 // Mock data for recent calls
 const RECENT_CALLS = [
@@ -54,20 +56,53 @@ const RECENT_CALLS = [
 ];
 
 export default function RecentCallsScreen() {
-  const handleCallPress = (call: typeof RECENT_CALLS[0]) => {
-    Alert.alert(
-      'Call',
-      `Call ${call.name} (${call.number})?`,
-      [
-        { text: 'Cancel', onPress: () => {}, style: 'cancel' },
-        {
-          text: 'Call',
-          onPress: () => {
-            Alert.alert('Success', `Calling ${call.name}...`);
+  const [availableNumbers, setAvailableNumbers] = React.useState<any[]>([]);
+
+  // Load available numbers on component mount
+  React.useEffect(() => {
+    const loadNumbers = async () => {
+      try {
+        const numbers = await fetchActiveNumbers();
+        setAvailableNumbers(numbers);
+      } catch (error) {
+        console.error('Failed to load available numbers:', error);
+      }
+    };
+    loadNumbers();
+  }, []);
+
+  const handleCallPress = async (call: typeof RECENT_CALLS[0]) => {
+    try {
+      if (availableNumbers.length === 0) {
+        Alert.alert('Error', 'No calling numbers available');
+        return;
+      }
+
+      const fromNumber = availableNumbers[0].phoneNumber;
+      
+      Alert.alert(
+        'Call',
+        `Call ${call.name} (${call.number})?`,
+        [
+          { text: 'Cancel', onPress: () => {}, style: 'cancel' },
+          {
+            text: 'Call',
+            onPress: async () => {
+              try {
+                await makeCall(fromNumber, call.number, (state) => {
+                  console.log('Call state:', state);
+                });
+                Alert.alert('Success', `Calling ${call.name}...`);
+              } catch (error) {
+                Alert.alert('Error', `Failed to call ${call.name}: ${error}`);
+              }
+            },
           },
-        },
-      ]
-    );
+        ]
+      );
+    } catch (error) {
+      Alert.alert('Error', `Failed to initiate call: ${error}`);
+    }
   };
 
   const handleDeletePress = (call: typeof RECENT_CALLS[0]) => {
