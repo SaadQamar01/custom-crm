@@ -3,13 +3,13 @@ import { fetchActiveNumbers } from '@/services/api';
 import { makeCall, sendSMS } from '@/services/twilio';
 import React, { useState } from 'react';
 import {
-    Alert,
-    FlatList,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 // Mock data for leads
@@ -241,7 +241,7 @@ export default function LeadsScreen() {
         data={filteredLeads}
         keyExtractor={(item) => item.id}
         renderItem={renderLeadItem}
-        scrollEnabled={false}
+        scrollEnabled={true}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
