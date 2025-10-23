@@ -1,17 +1,17 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ActiveNumber, fetchActiveNumbers } from '@/services/api';
-import { CallState, endCall, makeCall } from '@/services/twilio';
+import { CallState, cleanupTwilio, endCall, initializeTwilio, makeCall } from '@/services/twilio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Modal,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
 
 // Type for available numbers with id
@@ -83,12 +83,15 @@ export default function DialerScreen() {
   const [callState, setCallState] = useState<CallState>({ status: 'idle', duration: 0 });
   const [isTwilioInitialized, setIsTwilioInitialized] = useState(false);
 
-  // Fetch active numbers on component mount
+  // Fetch active numbers and initialize Twilio on component mount
   useEffect(() => {
     const initializeApp = async () => {
       try {
         setIsLoading(true);
         setError(null);
+
+        // Initialize Twilio first
+        await initializeTwilio();
 
         // Fetch active numbers
         const numbers = await fetchActiveNumbers();
@@ -112,6 +115,11 @@ export default function DialerScreen() {
     };
 
     initializeApp();
+
+    // Cleanup on unmount
+    return () => {
+      cleanupTwilio();
+    };
   }, []);
 
   const handleNumberPress = useCallback((num: string) => {

@@ -1,4 +1,4 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.100.237:5000';
 
 export interface CallState {
   status: 'idle' | 'connecting' | 'connected' | 'disconnected' | 'error';
@@ -34,21 +34,13 @@ export const makeCall = async (
   onStatusChange: (state: CallState) => void
 ): Promise<void> => {
   try {
-    // Fetch fresh token for the call
-    const response = await fetch(`${API_URL}/token`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch token: ${response.status}`);
-    }
-    const data = await response.json();
-    const token = data.token;
-
     // Notify connecting
     onStatusChange({
       status: 'connecting',
       duration: 0,
     });
 
-    // Make the call via backend
+    // Make the call via backend API
     const callResponse = await fetch(`${API_URL}/voice`, {
       method: 'POST',
       headers: {
@@ -128,5 +120,62 @@ const clearCallDuration = (): void => {
 
 export const getCallActive = (): boolean => {
   return isCallActive;
+};
+
+// Send SMS using Twilio
+export const sendSMS = async (
+  toNumber: string,
+  message: string,
+  fromNumber?: string
+): Promise<void> => {
+  try {
+    const response = await fetch(`${API_URL}/sms`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        To: toNumber,
+        Body: message,
+        From: fromNumber,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to send SMS: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log('SMS sent successfully:', result);
+  } catch (error) {
+    console.error('Error sending SMS:', error);
+    throw error;
+  }
+};
+
+// Get call history
+export const getCallHistory = async (): Promise<any[]> => {
+  try {
+    const response = await fetch(`${API_URL}/call-history`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch call history: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching call history:', error);
+    throw error;
+  }
+};
+
+// Cleanup function to properly dispose of Twilio resources
+export const cleanupTwilio = (): void => {
+  try {
+    isCallActive = false;
+    clearCallDuration();
+    console.log('Twilio resources cleaned up');
+  } catch (error) {
+    console.error('Error cleaning up Twilio:', error);
+  }
 };
 

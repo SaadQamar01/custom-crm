@@ -1,14 +1,16 @@
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { fetchActiveNumbers } from '@/services/api';
+import { makeCall, sendSMS } from '@/services/twilio';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
   Alert,
+  FlatList,
+  StyleSheet,
+  Text,
   TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 
 // Mock data for leads
 const LEADS_DATA = [
@@ -62,6 +64,20 @@ const LEADS_DATA = [
 export default function LeadsScreen() {
   const [searchText, setSearchText] = useState('');
   const [filteredLeads, setFilteredLeads] = useState(LEADS_DATA);
+  const [availableNumbers, setAvailableNumbers] = useState<any[]>([]);
+
+  // Load available numbers on component mount
+  React.useEffect(() => {
+    const loadNumbers = async () => {
+      try {
+        const numbers = await fetchActiveNumbers();
+        setAvailableNumbers(numbers);
+      } catch (error) {
+        console.error('Failed to load available numbers:', error);
+      }
+    };
+    loadNumbers();
+  }, []);
 
   const handleSearch = (text: string) => {
     setSearchText(text);
@@ -78,32 +94,56 @@ export default function LeadsScreen() {
     }
   };
 
-  const handleCallLead = (lead: typeof LEADS_DATA[0]) => {
-    Alert.alert(
-      'Call Lead',
-      `Call ${lead.name} at ${lead.phone}?`,
-      [
-        { text: 'Cancel', onPress: () => {}, style: 'cancel' },
-        {
-          text: 'Call',
-          onPress: () => {
-            Alert.alert('Success', `Calling ${lead.name}...`);
+  const handleCallLead = async (lead: typeof LEADS_DATA[0]) => {
+    try {
+      if (availableNumbers.length === 0) {
+        Alert.alert('Error', 'No calling numbers available');
+        return;
+      }
+
+      const fromNumber = availableNumbers[0].phoneNumber;
+      
+      Alert.alert(
+        'Call Lead',
+        `Call ${lead.name} at ${lead.phone}?`,
+        [
+          { text: 'Cancel', onPress: () => {}, style: 'cancel' },
+          {
+            text: 'Call',
+            onPress: async () => {
+              try {
+                await makeCall(fromNumber, lead.phone, (state) => {
+                  console.log('Call state:', state);
+                });
+                Alert.alert('Success', `Calling ${lead.name}...`);
+              } catch (error) {
+                Alert.alert('Error', `Failed to call ${lead.name}: ${error}`);
+              }
+            },
           },
-        },
-      ]
-    );
+        ]
+      );
+    } catch (error) {
+      Alert.alert('Error', `Failed to initiate call: ${error}`);
+    }
   };
 
-  const handleEmailLead = (lead: typeof LEADS_DATA[0]) => {
+  const handleEmailLead = async (lead: typeof LEADS_DATA[0]) => {
     Alert.alert(
-      'Email Lead',
-      `Send email to ${lead.email}?`,
+      'Send SMS',
+      `Send SMS to ${lead.phone}?`,
       [
         { text: 'Cancel', onPress: () => {}, style: 'cancel' },
         {
           text: 'Send',
-          onPress: () => {
-            Alert.alert('Success', `Email sent to ${lead.email}`);
+          onPress: async () => {
+            try {
+              const message = `Hi ${lead.name}, this is a follow-up message from our CRM system.`;
+              await sendSMS(lead.phone, message);
+              Alert.alert('Success', `SMS sent to ${lead.name}`);
+            } catch (error) {
+              Alert.alert('Error', `Failed to send SMS: ${error}`);
+            }
           },
         },
       ]
@@ -168,8 +208,8 @@ export default function LeadsScreen() {
           style={styles.actionButton}
           onPress={() => handleEmailLead(item)}
         >
-          <IconSymbol name="envelope.fill" size={18} color="#007AFF" />
-          <Text style={styles.actionButtonText}>Email</Text>
+          <IconSymbol name="message.fill" size={18} color="#007AFF" />
+          <Text style={styles.actionButtonText}>SMS</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -201,7 +241,7 @@ export default function LeadsScreen() {
         data={filteredLeads}
         keyExtractor={(item) => item.id}
         renderItem={renderLeadItem}
-        scrollEnabled={false}
+        scrollEnabled={true}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
