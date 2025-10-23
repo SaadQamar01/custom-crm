@@ -3,15 +3,15 @@ import { ActiveNumber, fetchActiveNumbers } from '@/services/api';
 import { CallState, cleanupTwilio, endCall, initializeTwilio, makeCall } from '@/services/twilio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 // Type for available numbers with id

@@ -1,5 +1,5 @@
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.100.237:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export interface ActiveNumber {
   phoneNumber: string;
