@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "updates": {
-      "enabled": false
+      "enabled": false,
+      "url": "https://u.expo.dev/caebcabb-a004-46ec-8ff9-c61ea1f3c80f"
     },
     "ios": {
       "supportsTablet": true
@@ -37,6 +38,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "caebcabb-a004-46ec-8ff9-c61ea1f3c80f"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
