@@ -1,5 +1,5 @@
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.100.237:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.108.199.141:5000';
 
 export interface ActiveNumber {
   phoneNumber: string;
@@ -8,6 +8,7 @@ export interface ActiveNumber {
 
 export const fetchActiveNumbers = async (): Promise<ActiveNumber[]> => {
   try {
+    console.log('API_URL', `${API_URL}/active-numbers`);
     const response = await fetch(`${API_URL}/active-numbers`);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);

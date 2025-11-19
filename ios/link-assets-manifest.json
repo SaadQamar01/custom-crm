@@ -1,0 +1,45 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/images/android-icon-background.png",
+      "sha1": "0b595e382d59884233378f13db8ed9662d5f3714"
+    },
+    {
+      "path": "assets/images/android-icon-foreground.png",
+      "sha1": "4c23e2d68168afb9f5af2b3fdeeac9e313cf04ab"
+    },
+    {
+      "path": "assets/images/android-icon-monochrome.png",
+      "sha1": "5de688699bc0d5dc0ae37c07e38c0b428db4de6f"
+    },
+    {
+      "path": "assets/images/favicon.png",
+      "sha1": "70d562bacf9104f1c664c50eba0342b87200953c"
+    },
+    {
+      "path": "assets/images/icon.png",
+      "sha1": "fbe0fbf086ad85f6c4de44f643cd26669dbc2834"
+    },
+    {
+      "path": "assets/images/partial-react-logo.png",
+      "sha1": "0d7cb3af15a5b94c520596c096fa91bb1bf093eb"
+    },
+    {
+      "path": "assets/images/react-logo.png",
+      "sha1": "12f26a17774074ea98dd68ae1e531a9c7fa4e065"
+    },
+    {
+      "path": "assets/images/react-logo@2x.png",
+      "sha1": "9ed9f21bcd6d668be169753fc45091b795947731"
+    },
+    {
+      "path": "assets/images/react-logo@3x.png",
+      "sha1": "e5e7d9925fe3fda42b14a8378e54aea8338d6c0c"
+    },
+    {
+      "path": "assets/images/splash-icon.png",
+      "sha1": "19b53640a95efdc2ccc7fc20f3ea4d0d381bb5c4"
+    }
+  ]
+}
