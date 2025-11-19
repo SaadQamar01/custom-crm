@@ -1,5 +1,5 @@
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.108.199.141:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://moved-griffon-previously.ngrok-free.app';
 
 export interface ActiveNumber {
   phoneNumber: string;

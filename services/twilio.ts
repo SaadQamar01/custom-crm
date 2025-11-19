@@ -2,7 +2,7 @@ import { Call, Voice } from '@twilio/voice-react-native-sdk';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 // Update this URL to your backend API URL
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://moved-griffon-previously.ngrok-free.app';
 
 export interface CallState {
   status: 'idle' | 'connecting' | 'ringing' | 'connected' | 'disconnected' | 'error';
@@ -15,6 +15,7 @@ let activeCall: Call | null = null;
 let callStartTime: number | null = null;
 let durationInterval: ReturnType<typeof setInterval> | null = null;
 let currentAccessToken: string | null = null;
+let deviceToken: string | null = null;
 
 /**
  * Request microphone permissions on Android
@@ -52,6 +53,20 @@ export const initializeTwilio = async (): Promise<Voice> => {
       throw new Error('Microphone permission not granted');
     }
 
+    // Initialize Voice SDK if not already initialized
+    if (!voiceInstance) {
+      voiceInstance = new Voice();
+      
+      // Setup event listeners for Voice SDK
+      voiceInstance.on(Voice.Event.Registered, () => {
+        console.log('Twilio Voice SDK registered successfully');
+      });
+
+      voiceInstance.on(Voice.Event.Error, (error) => {
+        console.error('Twilio Voice SDK error:', error);
+      });
+    }
+
     // Fetch token from backend
     const response = await fetch(`${API_URL}/token`);
     if (!response.ok) {
@@ -60,18 +75,28 @@ export const initializeTwilio = async (): Promise<Voice> => {
     const data = await response.json();
     currentAccessToken = data.token;
 
-    // Initialize Voice SDK if not already initialized
-    if (!voiceInstance) {
-      voiceInstance = new Voice();
-    }
-
     // Register the device with the access token
     if (!currentAccessToken) {
       throw new Error('Failed to get access token');
     }
-    await voiceInstance.register(currentAccessToken);
 
-    console.log('Twilio Voice SDK initialized and registered successfully');
+    try {
+      await voiceInstance.register(currentAccessToken);
+      console.log('Twilio Voice SDK initialized and registered successfully');
+    } catch (registerError: any) {
+      // Handle the case where device token is required but not yet available
+      if (registerError.message && registerError.message.includes('device token')) {
+        console.log('Device token not ready yet, will register when available');
+        // For iOS, the device token might not be available immediately
+        // The SDK will automatically retry when the token becomes available
+        if (Platform.OS === 'ios') {
+          console.log('iOS device will register automatically when PushKit token is available');
+        }
+      } else {
+        throw registerError;
+      }
+    }
+
     return voiceInstance;
   } catch (error) {
     console.error('Error initializing Twilio:', error);

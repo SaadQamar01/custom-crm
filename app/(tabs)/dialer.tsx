@@ -90,10 +90,7 @@ export default function DialerScreen() {
         setIsLoading(true);
         setError(null);
 
-        // Initialize Twilio first
-        await initializeTwilio();
-
-        // Fetch active numbers
+        // Fetch active numbers first (this doesn't require Twilio)
         const numbers = await fetchActiveNumbers();
         const numbersWithId = numbers.map((num, index) => ({
           ...num,
@@ -104,11 +101,30 @@ export default function DialerScreen() {
           setSelectedNumber(numbersWithId[0]);
         }
 
-        setIsTwilioInitialized(true);
+        // Initialize Twilio (this may take a moment on iOS)
+        try {
+          await initializeTwilio();
+          setIsTwilioInitialized(true);
+          console.log('Twilio initialized successfully');
+        } catch (twilioError) {
+          // Log the error but don't block the UI
+          console.log('Twilio initialization warning:', twilioError);
+          const errorMessage = twilioError instanceof Error ? twilioError.message : 'Failed to initialize Twilio';
+          
+          // If it's a device token issue, show a helpful message
+          if (errorMessage.includes('device token') || errorMessage.includes('pushkit')) {
+            console.log('PushKit token not available yet. Calls may work after a moment.');
+            // Set as initialized anyway - the SDK will register when token is available
+            setIsTwilioInitialized(true);
+          } else {
+            setError(errorMessage);
+            Alert.alert('Twilio Warning', `Voice calls may not work: ${errorMessage}\n\nPhone numbers are loaded successfully.`);
+          }
+        }
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to initialize';
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load numbers';
         setError(errorMessage);
-        Alert.alert('Error', `Failed to initialize: ${errorMessage}`);
+        Alert.alert('Error', `Failed to load numbers: ${errorMessage}`);
       } finally {
         setIsLoading(false);
       }
